@@ -9,7 +9,7 @@ int initialSeconds = 60;
 String time = '25:00';
 var duration = const Duration(seconds: 1);
 var watch = Stopwatch();
-FlutterSound flutterSound = new FlutterSound();
+FlutterSoundPlayer flutterSound = FlutterSoundPlayer();
 
 class PomodoroTimer extends StatefulWidget {
   @override
@@ -109,14 +109,14 @@ class PomodoroTimerState extends State<PomodoroTimer> {
 
   void _playSong() async {
     await flutterSound.startPlayer(
-        'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Surf%20Shimmy.mp3');
+      fromURI: 'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Surf%20Shimmy.mp3',
+    );
     _setTimeoutForSong(10000);
   }
 
-  void _setTimeoutForSong([int milliseconds]) {
-    const timeout = const Duration(seconds: 10);
+  void _setTimeoutForSong(int milliseconds) {
     const ms = const Duration(milliseconds: 1);
-    var duration = milliseconds == null ? timeout : ms * milliseconds;
+    var duration = ms * milliseconds;
     Timer(duration, _stopSong);
   }
 
