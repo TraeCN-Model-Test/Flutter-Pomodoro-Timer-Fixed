@@ -1,7 +1,11 @@
 import 'dart:async';
+import 'dart:typed_data';
+import 'dart:io';
+import 'package:http/http.dart' as http;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_sound/flutter_sound.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:icofont_flutter/icofont_flutter.dart';
 
 int initialMinutes = 24;
@@ -9,7 +13,7 @@ int initialSeconds = 60;
 String time = '25:00';
 var duration = const Duration(seconds: 1);
 var watch = Stopwatch();
-FlutterSound flutterSound = new FlutterSound();
+FlutterSoundPlayer flutterSoundPlayer = FlutterSoundPlayer();
 
 class PomodoroTimer extends StatefulWidget {
   @override
@@ -108,20 +112,39 @@ class PomodoroTimerState extends State<PomodoroTimer> {
   }
 
   void _playSong() async {
-    await flutterSound.startPlayer(
-        'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Surf%20Shimmy.mp3');
+    // 在新版本中，我们需要先初始化播放器
+    await flutterSoundPlayer.openPlayer();
+
+    // 下载音频文件到本地
+    final response = await http.get(Uri.parse(
+        'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Surf%20Shimmy.mp3'));
+
+    // 获取应用程序文档目录
+    final directory = await getApplicationDocumentsDirectory();
+    final filePath = '${directory.path}/surf_shimmy.mp3';
+
+    // 将音频文件保存到本地
+    final file = File(filePath);
+    await file.writeAsBytes(response.bodyBytes);
+
+    // 播放本地音频文件
+    await flutterSoundPlayer.startPlayer(
+      fromURI: filePath,
+    );
+
     _setTimeoutForSong(10000);
   }
 
-  void _setTimeoutForSong([int milliseconds]) {
+  void _setTimeoutForSong([int? milliseconds]) {
     const timeout = const Duration(seconds: 10);
     const ms = const Duration(milliseconds: 1);
     var duration = milliseconds == null ? timeout : ms * milliseconds;
     Timer(duration, _stopSong);
   }
 
-  void _stopSong() {
-    flutterSound.stopPlayer();
+  void _stopSong() async {
+    await flutterSoundPlayer.stopPlayer();
+    await flutterSoundPlayer.closePlayer();
   }
 }
 
